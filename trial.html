@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finding Corals - Coral Detection Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #1a73e8;
+            --secondary: #0d47a1;
+            --accent: #00bcd4;
+            --coral: #ff7e5f;
+            --ocean-dark: #0a2463;
+            --ocean-medium: #3e92cc;
+            --ocean-light: #d4f1f9;
+            --sand: #f5deb3;
+            --text-dark: #333;
+            --text-light: #fff;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            background-color: var(--ocean-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(62, 146, 204, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(26, 115, 232, 0.1) 0%, transparent 20%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--ocean-dark) 0%, var(--secondary) 100%);
+            color: var(--text-light);
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            z-index: 0;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            font-size: 2.8rem;
+            color: var(--accent);
+            filter: drop-shadow(0 0 5px rgba(0, 188, 212, 0.5));
+        }
+
+        .logo-text h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .logo-text p {
+            font-size: 1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+
+        .nav-links a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 4rem 0;
+            text-align: center;
+            background: linear-gradient(to bottom, rgba(212, 241, 249, 0.9), rgba(212, 241, 249, 0.7));
+            position: relative;
+        }
+
+        .hero h2 {
+            font-size: 2.8rem;
+            color: var(--ocean-dark);
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            max-width: 800px;
+            margin: 0 auto 2.5rem;
+            color: var(--text-dark);
+        }
+
+        .coral-illustration {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .coral-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.3s ease;
+        }
+
+        .coral-item:hover {
+            transform: translateY(-10px);
+        }
+
+        .coral-icon {
+            font-size: 3rem;
+            color: var(--coral);
+            margin-bottom: 10px;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 3rem 0;
+        }
+
+        @media (max-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--text-light);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-top: 5px solid var(--accent);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .card h3 {
+            font-size: 1.8rem;
+            color: var(--ocean-dark);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h3 i {
+            color: var(--accent);
+        }
+
+        /* File Upload Area */
+        .upload-area {
+            border: 3px dashed var(--ocean-medium);
+            border-radius: 10px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+            background-color: rgba(62, 146, 204, 0.05);
+        }
+
+        .upload-area:hover {
+            background-color: rgba(62, 146, 204, 0.1);
+            border-color: var(--accent);
+        }
+
+        .upload-icon {
+            font-size: 3.5rem;
+            color: var(--ocean-medium);
+            margin-bottom: 1rem;
+        }
+
+        .upload-area h4 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--ocean-dark);
+        }
+
+        .upload-area p {
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+
+        .upload-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-btn:hover {
+            background-color: var(--secondary);
+            transform: scale(1.05);
+        }
+
+        /* File List */
+        .file-list {
+            margin-top: 1.5rem;
+        }
+
+        .file-list h4 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--ocean-dark);
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background-color: rgba(62, 146, 204, 0.08);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--coral);
+        }
+
+        .file-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+
+        .file-name i {
+            color: var(--primary);
+        }
+
+        /* Camera Feed */
+        .camera-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+            border-radius: 10px;
+            overflow: hidden;
+            background-color: #000;
+        }
+
+        #cameraFeed {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .camera-controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .cam-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cam-btn:hover {
+            background-color: var(--secondary);
+        }
+
+        .cam-btn.recording {
+            background-color: #e53935;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(229, 57, 53, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(229, 57, 53, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(229, 57, 53, 0); }
+        }
+
+        /* Analysis Results */
+        .results-container {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            border: 1px solid rgba(62, 146, 204, 0.2);
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .results-title {
+            font-size: 1.5rem;
+            color: var(--ocean-dark);
+            font-weight: 600;
+        }
+
+        .coral-type {
+            display: inline-block;
+            background-color: var(--coral);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .result-item {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--ocean-dark);
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--ocean-dark);
+            color: var(--text-light);
+            padding: 2.5rem 0;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .footer-logo i {
+            font-size: 2.5rem;
+            color: var(--accent);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        .footer-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .copyright {
+            width: 100%;
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .nav-links {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            
+            .hero h2 {
+                font-size: 2.2rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            .coral-illustration {
+                gap: 20px;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-water logo-icon"></i>
+                    <div class="logo-text">
+                        <h1>Finding Corals</h1>
+                        <p>Coral Detection & Analysis Platform</p>
+                    </div>
+                </div>
+                <nav class="nav-links">
+                    <a href="#"><i class="fas fa-home"></i> Home</a>
+                    <a href="#"><i class="fas fa-upload"></i> Upload</a>
+                    <a href="#"><i class="fas fa-camera"></i> Camera</a>
+                    <a href="#"><i class="fas fa-chart-bar"></i> Analysis</a>
+                    <a href="#"><i class="fas fa-info-circle"></i> About</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h2>Discover & Protect Coral Reefs</h2>
+            <p>Upload coral images, use live camera feed, or select from open-source datasets to analyze and identify coral species with our advanced detection platform.</p>
+            
+            <div class="coral-illustration">
+                <div class="coral-item">
+                    <i class="fas fa-file-upload coral-icon"></i>
+                    <span>Upload Files</span>
+                </div>
+                <div class="coral-item">
+                    <i class="fas fa-database coral-icon"></i>
+                    <span>Open Source Data</span>
+                </div>
+                <div class="coral-item">
+                    <i class="fas fa-camera coral-icon"></i>
+                    <span>Live Camera</span>
+                </div>
+                <div class="coral-item">
+                    <i class="fas fa-chart-line coral-icon"></i>
+                    <span>Real-time Analysis</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content Section -->
+    <div class="container">
+        <div class="main-content">
+            <!-- Left Column: File Upload and Selection -->
+            <div class="left-column">
+                <div class="card">
+                    <h3><i class="fas fa-file-upload"></i> Upload Coral Images</h3>
+                    <p>Select images from your computer or choose from our open-source coral database.</p>
+                    
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <h4>Drag & Drop Files Here</h4>
+                        <p>or click to browse (JPG, PNG, TIFF formats supported)</p>
+                        <button class="upload-btn" id="browseBtn">
+                            <i class="fas fa-folder-open"></i> Browse Files
+                        </button>
+                        <input type="file" id="fileInput" accept="image/*" multiple style="display: none;">
+                    </div>
+                    
+                    <div class="file-list">
+                        <h4>Recently Uploaded Files</h4>
+                        <div id="fileListContainer">
+                            <!-- Files will be dynamically added here -->
+                            <div class="file-item">
+                                <div class="file-name">
+                                    <i class="fas fa-image"></i>
+                                    <span>coral_sample_01.jpg</span>
+                                </div>
+                                <div class="file-size">2.4 MB</div>
+                            </div>
+                            <div class="file-item">
+                                <div class="file-name">
+                                    <i class="fas fa-image"></i>
+                                    <span>reef_analysis_02.png</span>
+                                </div>
+                                <div class="file-size">3.1 MB</div>
+                            </div>
+                            <div class="file-item">
+                                <div class="file-name">
+                                    <i class="fas fa-video"></i>
+                                    <span>underwater_video.mp4</span>
+                                </div>
+                                <div class="file-size">45.2 MB</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 2rem;">
+                        <h4><i class="fas fa-database"></i> Open Source Datasets</h4>
+                        <p>Access pre-collected coral images from our open-source database for analysis.</p>
+                        <button class="upload-btn" id="openSourceBtn" style="background-color: var(--coral);">
+                            <i class="fas fa-external-link-alt"></i> Browse Open Source Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Camera Feed and Analysis -->
+            <div class="right-column">
+                <div class="card">
+                    <h3><i class="fas fa-camera"></i> Live Coral Detection</h3>
+                    <p>Use your camera to capture live coral footage for real-time analysis and detection.</p>
+                    
+                    <div class="camera-container">
+                        <video id="cameraFeed" autoplay playsinline></video>
+                        <div class="camera-overlay">
+                            <div class="camera-status">
+                                <i class="fas fa-circle" style="color: #4caf50; font-size: 0.8rem;"></i>
+                                <span>Camera Ready</span>
+                            </div>
+                            <div class="camera-controls">
+                                <button class="cam-btn" id="startCameraBtn">
+                                    <i class="fas fa-video"></i> Start Camera
+                                </button>
+                                <button class="cam-btn" id="captureBtn" disabled>
+                                    <i class="fas fa-camera"></i> Capture Image
+                                </button>
+                                <button class="cam-btn" id="recordBtn" disabled>
+                                    <i class="fas fa-circle"></i> Record Video
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="results-container">
+                        <div class="results-header">
+                            <div class="results-title">Analysis Results</div>
+                            <div class="coral-type">Brain Coral Detected</div>
+                        </div>
+                        
+                        <div class="results-grid">
+                            <div class="result-item">
+                                <div class="result-label">Coral Type</div>
+                                <div class="result-value">Brain Coral</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-label">Health Status</div>
+                                <div class="result-value" style="color: #4caf50;">Healthy</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-label">Confidence</div>
+                                <div class="result-value">94.2%</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-label">Coverage Area</div>
+                                <div class="result-value">68.5 cm²</div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #eee;">
+                            <p style="font-size: 0.95rem; color: #666;">
+                                <i class="fas fa-lightbulb" style="color: var(--accent);"></i>
+                                <strong>Insight:</strong> This brain coral specimen appears to be in excellent health with vibrant coloration and minimal bleaching.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <i class="fas fa-water"></i>
+                    <div>
+                        <h3 style="font-size: 1.5rem;">Finding Corals</h3>
+                        <p>Protecting marine ecosystems through technology</p>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <a href="#"><i class="fas fa-envelope"></i> Contact</a>
+                    <a href="#"><i class="fas fa-shield-alt"></i> Privacy</a>
+                    <a href="#"><i class="fas fa-file-contract"></i> Terms</a>
+                    <a href="#"><i class="fab fa-github"></i> GitHub</a>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2023 Finding Corals Project. All rights reserved. | This platform uses open-source coral datasets for research and conservation purposes.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const uploadArea = document.getElementById('uploadArea');
+        const browseBtn = document.getElementById('browseBtn');
+        const fileInput = document.getElementById('fileInput');
+        const fileListContainer = document.getElementById('fileListContainer');
+        const openSourceBtn = document.getElementById('openSourceBtn');
+        
+        const startCameraBtn = document.getElementById('startCameraBtn');
+        const captureBtn = document.getElementById('captureBtn');
+        const recordBtn = document.getElementById('recordBtn');
+        const cameraFeed = document.getElementById('cameraFeed');
+        
+        // File Upload Functionality
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+        
+        browseBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            fileInput.click();
+        });
+        
+        fileInput.addEventListener('change', handleFileSelection);
+        
+        function handleFileSelection() {
+            if (fileInput.files.length > 0) {
+                // Simulate file upload and add to list
+                for (let i = 0; i < Math.min(3, fileInput.files.length); i++) {
+                    const file = fileInput.files[i];
+                    const fileSize = (file.size / (1024*1024)).toFixed(1);
+                    
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+                    fileItem.innerHTML = `
+                        <div class="file-name">
+                            <i class="fas fa-image"></i>
+                            <span>${file.name}</span>
+                        </div>
+                        <div class="file-size">${fileSize} MB</div>
+                    `;
+                    
+                    fileListContainer.prepend(fileItem);
+                }
+                
+                // Show success message
+                showNotification(`${fileInput.files.length} file(s) uploaded successfully!`, 'success');
+                
+                // Simulate analysis after upload
+                setTimeout(simulateAnalysis, 1500);
+            }
+        }
+        
+        // Open Source Data Button
+        openSourceBtn.addEventListener('click', () => {
+            showNotification('Loading open-source coral dataset...', 'info');
+            
+            // Simulate loading open source files
+            setTimeout(() => {
+                const sampleFiles = [
+                    {name: 'coral_reef_dataset_01.jpg', size: '3.2 MB'},
+                    {name: 'great_barrier_reef_sample.png', size: '4.1 MB'},
+                    {name: 'coral_bleaching_study_2023.jpg', size: '2.8 MB'}
+                ];
+                
+                sampleFiles.forEach(file => {
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+                    fileItem.innerHTML = `
+                        <div class="file-name">
+                            <i class="fas fa-database"></i>
+                            <span>${file.name}</span>
+                        </div>
+                        <div class="file-size">${file.size}</div>
+                    `;
+                    
+                    fileListContainer.prepend(fileItem);
+                });
+                
+                showNotification('Open-source dataset loaded successfully!', 'success');
+                setTimeout(simulateAnalysis, 1000);
+            }, 2000);
+        });
+        
+        // Camera Functionality
+        let cameraStream = null;
+        let isRecording = false;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        
+        startCameraBtn.addEventListener('click', async () => {
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { 
+                        facingMode: 'environment',
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    }
+                });
+                
+                cameraFeed.srcObject = cameraStream;
+                startCameraBtn.disabled = true;
+                startCameraBtn.innerHTML = '<i class="fas fa-check"></i> Camera Active';
+                startCameraBtn.style.backgroundColor = '#4caf50';
+                
+                captureBtn.disabled = false;
+                recordBtn.disabled = false;
+                
+                showNotification('Camera activated successfully!', 'success');
+            } catch (err) {
+                console.error('Error accessing camera:', err);
+                showNotification('Could not access camera. Please check permissions.', 'error');
+                
+                // Fallback: Show a placeholder video for demo purposes
+                cameraFeed.srcObject = null;
+                cameraFeed.poster = "https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80";
+                cameraFeed.controls = true;
+                
+                // Still enable buttons for demo
+                startCameraBtn.disabled = true;
+                startCameraBtn.innerHTML = '<i class="fas fa-check"></i> Camera Active (Demo)';
+                startCameraBtn.style.backgroundColor = '#4caf50';
+                
+                captureBtn.disabled = false;
+                recordBtn.disabled = false;
+                
+                showNotification('Using demo camera feed for preview.', 'info');
+            }
+        });
+        
+        captureBtn.addEventListener('click', () => {
+            showNotification('Image captured! Analysis in progress...', 'info');
+            
+            // Simulate analysis after capture
+            setTimeout(simulateAnalysis, 2000);
+        });
+        
+        recordBtn.addEventListener('click', () => {
+            if (!isRecording) {
+                // Start recording
+                isRecording = true;
+                recordBtn.innerHTML = '<i class="fas fa-stop"></i> Stop Recording';
+                recordBtn.classList.add('recording');
+                
+                showNotification('Recording started...', 'info');
+                
+                // For demo purposes, just simulate recording
+                setTimeout(() => {
+                    showNotification('Recording saved (demo mode)', 'success');
+                }, 3000);
+            } else {
+                // Stop recording
+                isRecording = false;
+                recordBtn.innerHTML = '<i class="fas fa-circle"></i> Record Video';
+                recordBtn.classList.remove('recording');
+                
+                showNotification('Recording stopped. Processing video...', 'info');
+                
+                // Simulate video analysis
+                setTimeout(simulateAnalysis, 2500);
+            }
+        });
+        
+        // Simulate coral analysis
+        function simulateAnalysis() {
+            // Random coral types for demo
+            const coralTypes = ['Brain Coral', 'Staghorn Coral', 'Elkhorn Coral', 'Fire Coral', 'Sea Fan', 'Star Coral'];
+            const healthStatuses = ['Healthy', 'Slightly Stressed', 'Moderately Bleached', 'Recovering'];
+            const healthColors = ['#4caf50', '#ff9800', '#f44336', '#2196f3'];
+            
+            const randomCoral = coralTypes[Math.floor(Math.random() * coralTypes.length)];
+            const randomHealthIndex = Math.floor(Math.random() * healthStatuses.length);
+            const randomHealth = healthStatuses[randomHealthIndex];
+            const randomHealthColor = healthColors[randomHealthIndex];
+            
+            const randomConfidence = (Math.random() * 20 + 80).toFixed(1);
+            const randomCoverage = (Math.random() * 50 + 30).toFixed(1);
+            
+            // Update the analysis results
+            document.querySelector('.coral-type').textContent = `${randomCoral} Detected`;
+            document.querySelector('.coral-type').style.backgroundColor = getCoralColor(randomCoral);
+            
+            document.querySelectorAll('.result-value')[0].textContent = randomCoral;
+            document.querySelectorAll('.result-value')[1].textContent = randomHealth;
+            document.querySelectorAll('.result-value')[1].style.color = randomHealthColor;
+            document.querySelectorAll('.result-value')[2].textContent = `${randomConfidence}%`;
+            document.querySelectorAll('.result-value')[3].textContent = `${randomCoverage} cm²`;
+            
+            // Update insight text
+            const insights = [
+                `This ${randomCoral.toLowerCase()} appears to be ${randomHealth.toLowerCase()}.`,
+                `The ${randomCoral.toLowerCase()} shows promising growth patterns.`,
+                `Detected ${randomCoral.toLowerCase()} with ${randomConfidence}% confidence.`,
+                `This specimen covers approximately ${randomCoverage} cm² of the reef.`
+            ];
+            
+            const randomInsight = insights[Math.floor(Math.random() * insights.length)];
+            document.querySelector('.results-container p').innerHTML = 
+                `<i class="fas fa-lightbulb" style="color: var(--accent);"></i>
+                <strong>Insight:</strong> ${randomInsight}`;
+            
+            showNotification('Analysis complete! Coral details updated.', 'success');
+        }
+        
+        function getCoralColor(coralType) {
+            const colorMap = {
+                'Brain Coral': '#ff7e5f',
+                'Staghorn Coral': '#8a4fff',
+                'Elkhorn Coral': '#4fc3f7',
+                'Fire Coral': '#ff5252',
+                'Sea Fan': '#4caf50',
+                'Star Coral': '#ffb74d'
+            };
+            
+            return colorMap[coralType] || '#1a73e8';
+        }
+        
+        // Notification system
+        function showNotification(message, type) {
+            // Remove any existing notification
+            const existingNotification = document.querySelector('.notification');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+                <button class="notification-close"><i class="fas fa-times"></i></button>
+            `;
+            
+            // Add styles for notification
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background-color: ${type === 'success' ? '#4caf50' : type === 'error' ? '#f44336' : '#2196f3'};
+                color: white;
+                padding: 15px 20px;
+                border-radius: 8px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                min-width: 300px;
+                max-width: 400px;
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            // Add styles for notification content
+            notification.querySelector('.notification-content').style.cssText = `
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin-right: 15px;
+            `;
+            
+            // Add styles for close button
+            notification.querySelector('.notification-close').style.cssText = `
+                background: none;
+                border: none;
+                color: white;
+                cursor: pointer;
+                font-size: 1rem;
+                padding: 0;
+            `;
+            
+            // Add keyframes for animation
+            const styleSheet = document.createElement('style');
+            styleSheet.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(styleSheet);
+            
+            // Add close functionality
+            notification.querySelector('.notification-close').addEventListener('click', () => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            });
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => notification.remove(), 300);
+                }
+            }, 5000);
+            
+            document.body.appendChild(notification);
+        }
+        
+        // Initialize with a welcome message
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                showNotification('Welcome to Finding Corals! Upload an image or start the camera to begin analysis.', 'info');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
